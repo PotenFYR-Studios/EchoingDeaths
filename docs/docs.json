@@ -1,0 +1,799 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Minecraft Tooling",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "EchoingDeaths",
+      "summary": "Cause-specific curses for nearby players when a Minecraft player dies.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Player death",
+            "Radius and mode checks",
+            "Nearby player effects"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "src/main/java/in/potenfyr/echoingdeaths/EchoingDeathsPlugin.java",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "settings.radius",
+              "Define the distance around the death event."
+            ],
+            [
+              "settings.affect-creative",
+              "Include or exclude creative players."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "settings:\n  enabled: true\n  radius: 14\n  affect-creative: false\n  affect-spectator: false"
+        },
+        {
+          "type": "source",
+          "path": "src/main/resources/config.yml",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Use a test world. Compare a survival player inside the radius with a spectator or a player beyond the radius."
+        },
+        {
+          "type": "source",
+          "path": "pom.xml",
+          "text": "Maven build and dependencies"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Preview a death effect",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in EchoingDeaths.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use JDK 21 and Maven. Build with Maven and install the jar from target on a compatible Spigot, Paper or Purpur server. Start once to create the plugin configuration."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Edit a single cause under effects. Use the FALL entry to compare duration and amplifier. Run the following commands as an administrator in a test world."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/echoingdeaths info\n/echoingdeaths reload\n/echoingdeaths test FALL"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Compare the self-preview with a normal death event on a staging server. Check a nearby survival player and an excluded spectator. Confirm the effect expires."
+        },
+        {
+          "type": "details",
+          "title": "The preview succeeds but nobody nearby is affected",
+          "text": "Review settings.enabled and the radius. Compare the nearby player's mode and permissions against the listener checks. A self-test alone does not exercise them."
+        },
+        {
+          "type": "source",
+          "path": "src/main/resources/config.yml",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace EchoingDeaths through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Death event",
+            "Cause selection",
+            "Nearby players",
+            "Temporary effects"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The death listener excludes the dead player and checks distance, permissions and game mode. Cause-specific settings determine the effect. The command preview exercises the presentation on the sender without demonstrating how nearby players are selected."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "settings.radius",
+              "Set the affected distance around the death location."
+            ],
+            [
+              "settings.affect-spectator",
+              "Control whether spectators are included."
+            ],
+            [
+              "effects.FALL.duration-seconds",
+              "Set the time before the fall curse expires."
+            ],
+            [
+              "effects.FALL.amplifier",
+              "Adjust potion intensity independently of duration."
+            ],
+            [
+              "fallback",
+              "Review the behavior for a cause without a dedicated entry."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Plugin initialization",
+          "path": "src/main/java/in/potenfyr/echoingdeaths/EchoingDeathsPlugin.java"
+        },
+        {
+          "type": "source",
+          "text": "Event and participant filters",
+          "path": "src/main/java/in/potenfyr/echoingdeaths/listener/DeathListener.java"
+        },
+        {
+          "type": "source",
+          "text": "Administrative preview",
+          "path": "src/main/java/in/potenfyr/echoingdeaths/commands/EchoingDeathsCommand.java"
+        }
+      ]
+    },
+    {
+      "slug": "variable-catalog",
+      "title": "Configuration reference",
+      "summary": "Inspect the settings in src/main/resources/config.yml by section. These are the checked-in examples, not the active configuration of a running server.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Compare these values with the file shipped on this branch before editing your deployment. Lists are summarized by length. Check the original file for ordering and nested entries."
+        },
+        {
+          "type": "source",
+          "text": "Open the complete configuration",
+          "path": "src/main/resources/config.yml"
+        },
+        {
+          "type": "heading",
+          "text": "settings"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "settings.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "settings.radius",
+              "number",
+              "14"
+            ],
+            [
+              "settings.affect-creative",
+              "boolean",
+              "false"
+            ],
+            [
+              "settings.affect-spectator",
+              "boolean",
+              "false"
+            ],
+            [
+              "settings.ignored-worlds",
+              "List",
+              "1 entries"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "display"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "display.chat-message",
+              "boolean",
+              "true"
+            ],
+            [
+              "display.actionbar-message",
+              "boolean",
+              "true"
+            ],
+            [
+              "display.title-message",
+              "boolean",
+              "true"
+            ],
+            [
+              "display.sound-enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "display.sound.type",
+              "string",
+              "ENTITY_WARDEN_HEARTBEAT"
+            ],
+            [
+              "display.sound.volume",
+              "number",
+              "1"
+            ],
+            [
+              "display.sound.pitch",
+              "number",
+              "0.8"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "messages"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "messages.chat",
+              "List",
+              "3 entries"
+            ],
+            [
+              "messages.actionbar",
+              "List",
+              "1 entries"
+            ],
+            [
+              "messages.title.title",
+              "string",
+              "&4Echoing Death"
+            ],
+            [
+              "messages.title.subtitle",
+              "string",
+              "&cYou feel a lingering curse..."
+            ],
+            [
+              "messages.title.fade-in",
+              "number",
+              "10"
+            ],
+            [
+              "messages.title.stay",
+              "number",
+              "50"
+            ],
+            [
+              "messages.title.fade-out",
+              "number",
+              "20"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "effects"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "effects.FALL.display-name",
+              "string",
+              "Fall"
+            ],
+            [
+              "effects.FALL.duration-seconds",
+              "number",
+              "10"
+            ],
+            [
+              "effects.FALL.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.FALL.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.LAVA.display-name",
+              "string",
+              "Lava"
+            ],
+            [
+              "effects.LAVA.duration-seconds",
+              "number",
+              "12"
+            ],
+            [
+              "effects.LAVA.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.LAVA.potion-effects",
+              "List",
+              "3 entries"
+            ],
+            [
+              "effects.FIRE.display-name",
+              "string",
+              "Fire"
+            ],
+            [
+              "effects.FIRE.duration-seconds",
+              "number",
+              "8"
+            ],
+            [
+              "effects.FIRE.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.FIRE.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.DROWNING.display-name",
+              "string",
+              "Drowning"
+            ],
+            [
+              "effects.DROWNING.duration-seconds",
+              "number",
+              "10"
+            ],
+            [
+              "effects.DROWNING.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.DROWNING.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.VOID.display-name",
+              "string",
+              "Void"
+            ],
+            [
+              "effects.VOID.duration-seconds",
+              "number",
+              "8"
+            ],
+            [
+              "effects.VOID.amplifier",
+              "number",
+              "0"
+            ],
+            [
+              "effects.VOID.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.MAGIC.display-name",
+              "string",
+              "Magic"
+            ],
+            [
+              "effects.MAGIC.duration-seconds",
+              "number",
+              "12"
+            ],
+            [
+              "effects.MAGIC.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.MAGIC.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.WITHER.display-name",
+              "string",
+              "Wither"
+            ],
+            [
+              "effects.WITHER.duration-seconds",
+              "number",
+              "10"
+            ],
+            [
+              "effects.WITHER.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.WITHER.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.EXPLOSION.display-name",
+              "string",
+              "Explosion"
+            ],
+            [
+              "effects.EXPLOSION.duration-seconds",
+              "number",
+              "8"
+            ],
+            [
+              "effects.EXPLOSION.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.EXPLOSION.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.FREEZE.display-name",
+              "string",
+              "Freezing"
+            ],
+            [
+              "effects.FREEZE.duration-seconds",
+              "number",
+              "12"
+            ],
+            [
+              "effects.FREEZE.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.FREEZE.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.LIGHTNING.display-name",
+              "string",
+              "Lightning"
+            ],
+            [
+              "effects.LIGHTNING.duration-seconds",
+              "number",
+              "8"
+            ],
+            [
+              "effects.LIGHTNING.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.LIGHTNING.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.POISON.display-name",
+              "string",
+              "Poison"
+            ],
+            [
+              "effects.POISON.duration-seconds",
+              "number",
+              "12"
+            ],
+            [
+              "effects.POISON.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.POISON.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.STARVATION.display-name",
+              "string",
+              "Starvation"
+            ],
+            [
+              "effects.STARVATION.duration-seconds",
+              "number",
+              "15"
+            ],
+            [
+              "effects.STARVATION.amplifier",
+              "number",
+              "0"
+            ],
+            [
+              "effects.STARVATION.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.SUFFOCATION.display-name",
+              "string",
+              "Suffocation"
+            ],
+            [
+              "effects.SUFFOCATION.duration-seconds",
+              "number",
+              "10"
+            ],
+            [
+              "effects.SUFFOCATION.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.SUFFOCATION.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.SONIC_BOOM.display-name",
+              "string",
+              "Sonic Boom"
+            ],
+            [
+              "effects.SONIC_BOOM.duration-seconds",
+              "number",
+              "8"
+            ],
+            [
+              "effects.SONIC_BOOM.amplifier",
+              "number",
+              "1"
+            ],
+            [
+              "effects.SONIC_BOOM.potion-effects",
+              "List",
+              "2 entries"
+            ],
+            [
+              "effects.THORNS.display-name",
+              "string",
+              "Thorns"
+            ],
+            [
+              "effects.THORNS.duration-seconds",
+              "number",
+              "6"
+            ],
+            [
+              "effects.THORNS.amplifier",
+              "number",
+              "0"
+            ],
+            [
+              "effects.THORNS.potion-effects",
+              "List",
+              "1 entries"
+            ],
+            [
+              "effects.CONTACT.display-name",
+              "string",
+              "Sharp Contact"
+            ],
+            [
+              "effects.CONTACT.duration-seconds",
+              "number",
+              "6"
+            ],
+            [
+              "effects.CONTACT.amplifier",
+              "number",
+              "0"
+            ],
+            [
+              "effects.CONTACT.potion-effects",
+              "List",
+              "1 entries"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "fallback"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "fallback.display-name",
+              "string",
+              "Unknown"
+            ],
+            [
+              "fallback.duration-seconds",
+              "number",
+              "5"
+            ],
+            [
+              "fallback.amplifier",
+              "number",
+              "0"
+            ],
+            [
+              "fallback.potion-effects",
+              "List",
+              "1 entries"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to EchoingDeaths reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "mvn clean package"
+        },
+        {
+          "type": "paragraph",
+          "text": "No Actions workflow is present. Verify command permissions and compare a configured cause with an unconfigured cause before sharing the jar."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "src/main/resources/plugin.yml"
+        },
+        {
+          "type": "heading",
+          "text": "Manual release check"
+        },
+        {
+          "type": "paragraph",
+          "text": "There is no checked-in GitHub Actions workflow. Use the Maven result and verify behavior on a test server before releasing."
+        },
+        {
+          "type": "source",
+          "text": "Compiler and dependency versions",
+          "path": "pom.xml"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/EchoingDeaths/releases"
+        }
+      ]
+    },
+    {
+      "slug": "walkthrough",
+      "title": "EchoingDeaths walkthrough",
+      "summary": "Illustrated fall example showing which players receive Slowness and Weakness within the configured radius.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Effect radius"
+        },
+        {
+          "type": "paragraph",
+          "text": "The example marks a fall death and compares two players against the configured 14-block radius."
+        },
+        {
+          "type": "image",
+          "src": "assets/preview.png",
+          "alt": "EchoingDeaths · Effect radius"
+        },
+        {
+          "type": "heading",
+          "text": "Nearby effects"
+        },
+        {
+          "type": "paragraph",
+          "text": "The player eight blocks away receives Slowness and Weakness for ten seconds. The player 21 blocks away stays outside the effect."
+        },
+        {
+          "type": "image",
+          "src": "assets/detail.png",
+          "alt": "EchoingDeaths · Nearby effects"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}

@@ -1,4 +1,6 @@
 <!-- markdownlint-disable -->
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="EchoingDeaths logo"></p>
+
 
 <div align="center">
 
@@ -20,6 +22,16 @@
 ---
 
 **EchoingDeaths** is a Minecraft death plugin that adds immersive death-based curses to nearby players. Whenever a player dies, everyone standing close by receives temporary debuffs themed by the cause of death: a lava death nauseates witnesses, a void death blinds them, the Warden's sonic boom leaves them in darkness. Lightweight, Bukkit-only, NMS-free, fully configurable.
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Illustrated fall example showing which players receive Slowness and Weakness within the configured radius.
+
+[![Effect radius followed by nearby effects](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/echoingdeaths/)
+
+[1. Effect radius](docs/assets/preview.png) · [2. Nearby effects](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/echoingdeaths/)
+<!-- /walkthrough -->
 
 ## ✨ Features
 

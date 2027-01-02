@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.potenfyr.in/github.schema.json",
+  "category": "Minecraft Tooling",
+  "summary": "Cause-specific curses for nearby players when a Minecraft player dies."
+}
