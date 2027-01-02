@@ -793,6 +793,1208 @@
           "alt": "EchoingDeaths · Nearby effects"
         }
       ]
+    },
+    {
+      "slug": "commands-permissions",
+      "title": "Commands & Permissions",
+      "summary": "Everything the plugin registers, straight from plugin.yml and the command executor.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Everything the plugin registers, straight from plugin.yml and the command executor."
+        },
+        {
+          "type": "heading",
+          "text": "Commands"
+        },
+        {
+          "type": "paragraph",
+          "text": "The base command is /echoingdeaths, with /ed registered as an alias. With no arguments it prints the help menu."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Command",
+            "Permission",
+            "Description"
+          ],
+          "rows": [
+            [
+              "/echoingdeaths · /ed",
+              "echoingdeaths.admin",
+              "Base command; prints the help menu."
+            ],
+            [
+              "/echoingdeaths reload",
+              "echoingdeaths.reload",
+              "Reloads config.yml from disk and confirms in chat."
+            ],
+            [
+              "/echoingdeaths info",
+              "echoingdeaths.admin",
+              "Shows plugin version, author and a short description."
+            ],
+            [
+              "/echoingdeaths test <cause>",
+              "echoingdeaths.admin",
+              "Players only. Applies the curse configured for <cause> (case-insensitive, uppercased) to yourself, including the configured messages, a safe way to preview any curse. Unknown causes resolve to the fallback curse."
+            ]
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "<cause> is a Bukkit DamageCause enum name such as FALL, LAVA or SONIC_BOOM, the same keys used under effects in config.yml."
+        },
+        {
+          "type": "heading",
+          "text": "Permissions"
+        },
+        {
+          "type": "paragraph",
+          "text": "All three nodes default to server operators."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Permission",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "echoingdeaths.admin",
+              "op",
+              "Gate for the whole /echoingdeaths command (declared on the command in plugin.yml)."
+            ],
+            [
+              "echoingdeaths.reload",
+              "op",
+              "Required for the reload subcommand, checked again at execution time."
+            ],
+            [
+              "echoingdeaths.bypass",
+              "op",
+              "Holders are never cursed by nearby deaths, checked per player when a curse spreads."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Permission flow"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Base gate: plugin.yml attaches echoingdeaths.admin to the command itself, so players without it can't invoke /echoingdeaths (or /ed ) at all.",
+            "Reload double-check: reload re-checks echoingdeaths.reload at execution time, so you can grant reload without granting info / test access only if you also negate the admin node; by default ops hold both.",
+            "Bypass: echoingdeaths.bypass is checked for each nearby player during a death, not at command time. It's the node to give to staff you don't want cursed."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "configuration",
+      "title": "Configuration",
+      "summary": "EchoingDeaths generates plugins/EchoingDeaths/config.yml on first boot with every setting below. Edit the file, then run /echoingdeaths reload, no restart needed. Color codes use the classic &a - &f style, and messages accept %player% / %cause% placeholders.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "EchoingDeaths generates plugins/EchoingDeaths/config.yml on first boot with every setting below. Edit the file, then run /echoingdeaths reload, no restart needed. Color codes use the classic &a - &f style, and messages accept %player% / %cause% placeholders."
+        },
+        {
+          "type": "heading",
+          "text": "settings"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "settings.enabled",
+              "boolean",
+              "true",
+              "Master toggle for the whole plugin."
+            ],
+            [
+              "settings.radius",
+              "number",
+              "14",
+              "Radius (blocks) around the dead player in which nearby players get cursed."
+            ],
+            [
+              "settings.affect-creative",
+              "boolean",
+              "false",
+              "Whether creative-mode players receive curse effects."
+            ],
+            [
+              "settings.affect-spectator",
+              "boolean",
+              "false",
+              "Whether spectator-mode players receive curse effects."
+            ],
+            [
+              "settings.ignored-worlds",
+              "string list",
+              "[\"example_world\"]",
+              "Worlds where the plugin does nothing."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "display"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "display.chat-message",
+              "boolean",
+              "true",
+              "Send the messages.chat lines."
+            ],
+            [
+              "display.actionbar-message",
+              "boolean",
+              "true",
+              "Send the messages.actionbar lines."
+            ],
+            [
+              "display.title-message",
+              "boolean",
+              "true",
+              "Send the title + subtitle."
+            ],
+            [
+              "display.sound-enabled",
+              "boolean",
+              "true",
+              "Play the curse sound."
+            ],
+            [
+              "display.sound.type",
+              "Sound enum",
+              "ENTITY_WARDEN_HEARTBEAT",
+              "Bukkit Sound enum name; invalid names are ignored."
+            ],
+            [
+              "display.sound.volume",
+              "number",
+              "1.0",
+              "Sound volume."
+            ],
+            [
+              "display.sound.pitch",
+              "number",
+              "0.8",
+              "Sound pitch."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "messages"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "messages.chat",
+              "string list",
+              "3 lines",
+              "Chat lines sent to each cursed player, in order. Supports %player%, %cause%, color codes."
+            ],
+            [
+              "messages.actionbar",
+              "string list",
+              "1 line",
+              "Actionbar lines sent to each cursed player."
+            ],
+            [
+              "messages.title.title",
+              "string",
+              "&4Echoing Death",
+              "Title text."
+            ],
+            [
+              "messages.title.subtitle",
+              "string",
+              "&cYou feel a lingering curse...",
+              "Subtitle text."
+            ],
+            [
+              "messages.title.fade-in",
+              "int (ticks)",
+              "10",
+              "Title fade-in time."
+            ],
+            [
+              "messages.title.stay",
+              "int (ticks)",
+              "50",
+              "Title stay time."
+            ],
+            [
+              "messages.title.fade-out",
+              "int (ticks)",
+              "20",
+              "Title fade-out time."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "effects"
+        },
+        {
+          "type": "paragraph",
+          "text": "Each key under effects is a Bukkit DamageCause enum name; each value is a curse with this schema:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Description"
+          ],
+          "rows": [
+            [
+              "display-name",
+              "string",
+              "Readable curse name, substituted into %cause%."
+            ],
+            [
+              "duration-seconds",
+              "int",
+              "How long each potion effect lasts (converted to ticks server-side)."
+            ],
+            [
+              "amplifier",
+              "int",
+              "Potion amplifier: 0 = Level I, 1 = Level II, 2 = Level III."
+            ],
+            [
+              "potion-effects",
+              "string list",
+              "Bukkit PotionEffectType enum names; invalid entries are skipped."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The sixteen default curses and their values are catalogued on the Curses page."
+        },
+        {
+          "type": "heading",
+          "text": "fallback"
+        },
+        {
+          "type": "paragraph",
+          "text": "Uses the same schema as an effects entry and applies to any death whose cause has no mapping (default: WEAKNESS I for 5 seconds, displayed as \"Unknown\")."
+        },
+        {
+          "type": "heading",
+          "text": "Full default config.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "The complete file generated on first boot. Copy it as a starting point:"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# ============================================================\n# EchoingDeaths\n# ============================================================\n#\n# A lightweight Spigot/Paper/Purpur plugin that applies\n# temporary curse-like debuffs to nearby players whenever\n# someone dies.\n#\n# Designed for:\n# - Spigot\n# - Paper\n# - Purpur\n# - 1.21.x+\n#\n# ============================================================\n# SETTINGS\n# ============================================================\n# settings: # Master toggle for the plugin. enabled: true # Radius around the dead player where nearby # players will be affected. radius: 14 # Whether players in creative mode should # receive curse effects. affect-creative: false # Whether players in spectator mode should # receive curse effects. affect-spectator: false # Worlds where the plugin should not work. ignored-worlds: - \"example_world\" #\n# ============================================================\n# DISPLAY SETTINGS\n# ============================================================\n# display: # Send normal chat messages. chat-message: true # Send actionbar messages. actionbar-message: true # Send title/subtitle messages. title-message: true # Play sound effects. sound-enabled: true sound: # Bukkit sound enum. # # You can find valid sounds here: # https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html # type: ENTITY_WARDEN_HEARTBEAT volume: 1.0 pitch: 0.8 #\n# ============================================================\n# MESSAGES\n# ============================================================\n#\n# Color Codes:\n#\n# &0 = Black\n# &1 = Dark Blue\n# &2 = Dark Green\n# &3 = Dark Aqua\n# &4 = Dark Red\n# &5 = Purple\n# &6 = Gold\n# &7 = Gray\n# &8 = Dark Gray\n# &9 = Blue\n# &a = Green\n# &b = Aqua\n# &c = Red\n# &d = Pink\n# &e = Yellow\n# &f = White\n#\n# Placeholders:\n#\n# %player% = Dead player\n# %cause% = Death cause display name\n#\n# ============================================================\n# messages: # # Chat messages sent to affected players. # chat: - \"&4%player% died.\" - \"&cYou were cursed by the echo of their death.\" - \"&7Cause: &e%cause%\" # # Actionbar message. # actionbar: - \"&cCursed by %player%'s death\" # # Title settings. # title: title: \"&4Echoing Death\" subtitle: \"&cYou feel a lingering curse...\" # Timing in ticks. fade-in: 10 stay: 50 fade-out: 20 #\n# ============================================================\n# DEATH EFFECTS\n# ============================================================\n#\n# Structure:\n#\n# EFFECT_NAME:\n#\n# display-name:\n# Readable cause name.\n#\n# duration-seconds:\n# Effect duration.\n#\n# amplifier:\n# Potion amplifier level.\n# 0 = Level I\n# 1 = Level II\n# 2 = Level III\n#\n# potion-effects:\n# Bukkit potion effect enums.\n#\n# Valid potion effects:\n# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html\n#\n# ============================================================\n#\n#\n# Valid damage causes:\n# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html effects: FALL: display-name: \"Fall\" duration-seconds: 10 amplifier: 1 potion-effects: - SLOWNESS - WEAKNESS LAVA: display-name: \"Lava\" duration-seconds: 12 amplifier: 1 potion-effects: - WEAKNESS - NAUSEA - HUNGER FIRE: display-name: \"Fire\" duration-seconds: 8 amplifier: 1 potion-effects: - WEAKNESS - HUNGER DROWNING: display-name: \"Drowning\" duration-seconds: 10 amplifier: 1 potion-effects: - MINING_FATIGUE - SLOWNESS VOID: display-name: \"Void\" duration-seconds: 8 amplifier: 0 potion-effects: - DARKNESS - BLINDNESS MAGIC: display-name: \"Magic\" duration-seconds: 12 amplifier: 1 potion-effects: - BLINDNESS - WEAKNESS WITHER: display-name: \"Wither\" duration-seconds: 10 amplifier: 1 potion-effects: - WITHER - HUNGER EXPLOSION: display-name: \"Explosion\" duration-seconds: 8 amplifier: 1 potion-effects: - NAUSEA - WEAKNESS FREEZE: display-name: \"Freezing\" duration-seconds: 12 amplifier: 1 potion-effects: - SLOWNESS - WEAKNESS LIGHTNING: display-name: \"Lightning\" duration-seconds: 8 amplifier: 1 potion-effects: - GLOWING - NAUSEA POISON: display-name: \"Poison\" duration-seconds: 12 amplifier: 1 potion-effects: - POISON - HUNGER STARVATION: display-name: \"Starvation\" duration-seconds: 15 amplifier: 0 potion-effects: - HUNGER - WEAKNESS SUFFOCATION: display-name: \"Suffocation\" duration-seconds: 10 amplifier: 1 potion-effects: - BLINDNESS - SLOWNESS SONIC_BOOM: display-name: \"Sonic Boom\" duration-seconds: 8 amplifier: 1 potion-effects: - DARKNESS - WEAKNESS THORNS: display-name: \"Thorns\" duration-seconds: 6 amplifier: 0 potion-effects: - WEAKNESS CONTACT: display-name: \"Sharp Contact\" duration-seconds: 6 amplifier: 0 potion-effects: - POISON #\n# ============================================================\n# FALLBACK EFFECT\n# ============================================================\n#\n# Used when no mapped death cause exists.\n#\n# ============================================================\n# fallback: display-name: \"Unknown\" duration-seconds: 5 amplifier: 0 potion-effects: - WEAKNESS"
+        }
+      ]
+    },
+    {
+      "slug": "curses",
+      "title": "Curses",
+      "summary": "A \"curse\" is a bundle of potion effects that EchoingDeaths presses onto the players standing near a death. This page lists every curse in the default configuration and explains how causes are resolved.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A \"curse\" is a bundle of potion effects that EchoingDeaths presses onto the players standing near a death. This page lists every curse in the default configuration and explains how causes are resolved."
+        },
+        {
+          "type": "heading",
+          "text": "How curses work"
+        },
+        {
+          "type": "paragraph",
+          "text": "When a player dies, EchoingDeaths reads the last damage cause of the death event, a Bukkit EntityDamageEvent.DamageCause enum such as FALL, LAVA or SONIC_BOOM. The enum's name is looked up as a section in config.yml under effects. For every player in the same world within settings.radius blocks of the corpse (excluding the dead player, bypass holders, and creative/spectator players unless configured otherwise), the plugin:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "applies each of the curse's potion-effects for duration-seconds at the configured amplifier (0 = Level I, 1 = Level II, 2 = Level III…);",
+            "sends your configured chat lines, actionbar text and title/subtitle with %player% and %cause% filled in;",
+            "plays display.sound.type at the configured volume and pitch (default: ENTITY_WARDEN_HEARTBEAT )."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Default curses"
+        },
+        {
+          "type": "paragraph",
+          "text": "Sixteen curses ship with the plugin. \"Amp\" is the potion amplifier from config; the in-game level is amp + 1."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Cause",
+            "Curse name",
+            "Duration",
+            "Amp",
+            "Effects"
+          ],
+          "rows": [
+            [
+              "FALL",
+              "Fall",
+              "10s",
+              "1",
+              "SLOWNESS, WEAKNESS"
+            ],
+            [
+              "LAVA",
+              "Lava",
+              "12s",
+              "1",
+              "WEAKNESS, NAUSEA, HUNGER"
+            ],
+            [
+              "FIRE",
+              "Fire",
+              "8s",
+              "1",
+              "WEAKNESS, HUNGER"
+            ],
+            [
+              "DROWNING",
+              "Drowning",
+              "10s",
+              "1",
+              "MINING_FATIGUE, SLOWNESS"
+            ],
+            [
+              "VOID",
+              "Void",
+              "8s",
+              "0",
+              "DARKNESS, BLINDNESS"
+            ],
+            [
+              "MAGIC",
+              "Magic",
+              "12s",
+              "1",
+              "BLINDNESS, WEAKNESS"
+            ],
+            [
+              "WITHER",
+              "Wither",
+              "10s",
+              "1",
+              "WITHER, HUNGER"
+            ],
+            [
+              "EXPLOSION",
+              "Explosion",
+              "8s",
+              "1",
+              "NAUSEA, WEAKNESS"
+            ],
+            [
+              "FREEZE",
+              "Freezing",
+              "12s",
+              "1",
+              "SLOWNESS, WEAKNESS"
+            ],
+            [
+              "LIGHTNING",
+              "Lightning",
+              "8s",
+              "1",
+              "GLOWING, NAUSEA"
+            ],
+            [
+              "POISON",
+              "Poison",
+              "12s",
+              "1",
+              "POISON, HUNGER"
+            ],
+            [
+              "STARVATION",
+              "Starvation",
+              "15s",
+              "0",
+              "HUNGER, WEAKNESS"
+            ],
+            [
+              "SUFFOCATION",
+              "Suffocation",
+              "10s",
+              "1",
+              "BLINDNESS, SLOWNESS"
+            ],
+            [
+              "SONIC_BOOM",
+              "Sonic Boom",
+              "8s",
+              "1",
+              "DARKNESS, WEAKNESS"
+            ],
+            [
+              "THORNS",
+              "Thorns",
+              "6s",
+              "0",
+              "WEAKNESS"
+            ],
+            [
+              "CONTACT",
+              "Sharp Contact",
+              "6s",
+              "0",
+              "POISON"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The same catalog as cards, for browsing:"
+        },
+        {
+          "type": "heading",
+          "text": "Fall",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "FALL"
+        },
+        {
+          "type": "paragraph",
+          "text": "The impact lingers: legs heavy, grip gone."
+        },
+        {
+          "type": "paragraph",
+          "text": "SLOWNESS WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "10s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Lava",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "LAVA"
+        },
+        {
+          "type": "paragraph",
+          "text": "The burn spreads as weakness, queasiness and hunger."
+        },
+        {
+          "type": "paragraph",
+          "text": "WEAKNESS NAUSEA HUNGER"
+        },
+        {
+          "type": "paragraph",
+          "text": "12s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Fire",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "FIRE"
+        },
+        {
+          "type": "paragraph",
+          "text": "Flames hollow out strength and appetite nearby."
+        },
+        {
+          "type": "paragraph",
+          "text": "WEAKNESS HUNGER"
+        },
+        {
+          "type": "paragraph",
+          "text": "8s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Drowning",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "DROWNING"
+        },
+        {
+          "type": "paragraph",
+          "text": "Waterlogged lungs drag everything around them down."
+        },
+        {
+          "type": "paragraph",
+          "text": "MINING_FATIGUE SLOWNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "10s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Void",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "VOID"
+        },
+        {
+          "type": "paragraph",
+          "text": "The abyss stares back: light dies with the fallen."
+        },
+        {
+          "type": "paragraph",
+          "text": "DARKNESS BLINDNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "8s · amp 0 · lvl 1"
+        },
+        {
+          "type": "heading",
+          "text": "Magic",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "MAGIC"
+        },
+        {
+          "type": "paragraph",
+          "text": "Arcane backlash blinds and weakens bystanders."
+        },
+        {
+          "type": "paragraph",
+          "text": "BLINDNESS WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "12s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Wither",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "WITHER"
+        },
+        {
+          "type": "paragraph",
+          "text": "Decay echoes outward, rotting flesh and resolve."
+        },
+        {
+          "type": "paragraph",
+          "text": "WITHER HUNGER"
+        },
+        {
+          "type": "paragraph",
+          "text": "10s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Explosion",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "EXPLOSION"
+        },
+        {
+          "type": "paragraph",
+          "text": "The shockwave leaves nausea and frailty in its ring."
+        },
+        {
+          "type": "paragraph",
+          "text": "NAUSEA WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "8s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Freezing",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "FREEZE"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cold radiates from the fallen, stiffening every joint."
+        },
+        {
+          "type": "paragraph",
+          "text": "SLOWNESS WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "12s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Lightning",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "LIGHTNING"
+        },
+        {
+          "type": "paragraph",
+          "text": "The charge marks bystanders: glowing, reeling."
+        },
+        {
+          "type": "paragraph",
+          "text": "GLOWING NAUSEA"
+        },
+        {
+          "type": "paragraph",
+          "text": "8s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Poison",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "POISON"
+        },
+        {
+          "type": "paragraph",
+          "text": "Venom hangs in the air after a poisoned death."
+        },
+        {
+          "type": "paragraph",
+          "text": "POISON HUNGER"
+        },
+        {
+          "type": "paragraph",
+          "text": "12s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Starvation",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "STARVATION"
+        },
+        {
+          "type": "paragraph",
+          "text": "The empty stomach of the dead gnaws at the living."
+        },
+        {
+          "type": "paragraph",
+          "text": "HUNGER WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "15s · amp 0 · lvl 1"
+        },
+        {
+          "type": "heading",
+          "text": "Suffocation",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "SUFFOCATION"
+        },
+        {
+          "type": "paragraph",
+          "text": "Buried breath returns as darkness and dead weight."
+        },
+        {
+          "type": "paragraph",
+          "text": "BLINDNESS SLOWNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "10s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Sonic Boom",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "SONIC_BOOM"
+        },
+        {
+          "type": "paragraph",
+          "text": "The Warden's blast deafens and dims everything near."
+        },
+        {
+          "type": "paragraph",
+          "text": "DARKNESS WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "8s · amp 1 · lvl 2"
+        },
+        {
+          "type": "heading",
+          "text": "Thorns",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "THORNS"
+        },
+        {
+          "type": "paragraph",
+          "text": "A pricked death: brief, barbed weakness."
+        },
+        {
+          "type": "paragraph",
+          "text": "WEAKNESS"
+        },
+        {
+          "type": "paragraph",
+          "text": "6s · amp 0 · lvl 1"
+        },
+        {
+          "type": "heading",
+          "text": "Sharp Contact",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "CONTACT"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cactus and berry bush deaths leave a toxic sting."
+        },
+        {
+          "type": "paragraph",
+          "text": "POISON"
+        },
+        {
+          "type": "paragraph",
+          "text": "6s · amp 0 · lvl 1"
+        },
+        {
+          "type": "heading",
+          "text": "Any damage cause"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cause detection is dynamic: the plugin maps whatever Bukkit reports, so any DamageCause works the moment you add a matching section under effects. HOT_FLOOR, DRAGON_BREATH, PROJECTILE, ENTITY_ATTACK, FIRE_TICK and friends. Valid enum names are in the Spigot DamageCause javadoc (https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html), and valid potion entries in the PotionEffectType javadoc (https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html)."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "effects: DRAGON_BREATH: display-name: \"Dragon's Breath\" duration-seconds: 10 amplifier: 1 potion-effects: - DARKNESS - WEAKNESS"
+        },
+        {
+          "type": "heading",
+          "text": "The fallback curse"
+        },
+        {
+          "type": "paragraph",
+          "text": "Deaths whose cause has no section under effects (including rare deaths with no damage event at all) receive the fallback curse, by default weakness for 5 seconds. Edit the fallback section to change what unmapped deaths feel like; see Configuration."
+        }
+      ]
+    },
+    {
+      "slug": "documentation-portal",
+      "title": "Documentation Hub",
+      "summary": "Everything you need to install, tune and live with the curse, from the first jar drop to every config key.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Everything you need to install, tune and live with the curse, from the first jar drop to every config key."
+        },
+        {
+          "type": "paragraph",
+          "text": "→Getting StartedInstall EchoingDeaths and cast your first curse. →CursesEvery curse, its trigger cause and its effects. →ConfigurationThe complete config.yml reference. →Commands & Permissions/echoingdeaths subcommands and the permission nodes. →FAQAnswers to common server-owner questions. →ExamplesCopy-paste snippets: a curse block, command usage, message format. →LicenseApache-2.0 with the Commons Clause, in plain words. DownloadGrab the latest jar from EchoingDeaths on Modrinth. (https://modrinth.com/plugin/echoing-deaths)"
+        }
+      ]
+    },
+    {
+      "slug": "examples",
+      "title": "Copy, paste, curse.",
+      "summary": "Real snippets from the default config.yml and command set. Drop them straight into your server setup.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Real snippets from the default config.yml and command set. Drop them straight into your server setup."
+        },
+        {
+          "type": "heading",
+          "text": "A curse block"
+        },
+        {
+          "type": "paragraph",
+          "text": "Two curses exactly as they ship in config.yml: the cause key is a Bukkit DamageCause name, and everything under it (display name, duration, amplifier, effect list) is yours to edit. Run /echoingdeaths reload after changing anything."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "effects: FALL: display-name: \"Fall\" duration-seconds: 10 amplifier: 1 potion-effects: - SLOWNESS - WEAKNESS THORNS: display-name: \"Thorns\" duration-seconds: 6 amplifier: 0 potion-effects: - WEAKNESS"
+        },
+        {
+          "type": "heading",
+          "text": "Command usage"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every subcommand and the permission it needs; all three nodes default to server operators."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "# Print the help menu (echoingdeaths.admin)\n/echoingdeaths # Apply config.yml edits live (echoingdeaths.reload)\n/echoingdeaths reload # Show version + author (echoingdeaths.admin)\n/echoingdeaths info # Preview the Lava curse on yourself\n# (echoingdeaths.admin, players only)\n/echoingdeaths test LAVA"
+        },
+        {
+          "type": "heading",
+          "text": "Message format"
+        },
+        {
+          "type": "paragraph",
+          "text": "Messages support classic color codes and two placeholders: %player% for the player who died and %cause% for the curse's display-name."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "messages: chat: - \"&4%player% died.\" - \"&cYou were cursed by the echo of their death.\" - \"&7Cause: &e%cause%\" actionbar: - \"&cCursed by %player%'s death\" title: title: \"&4Echoing Death\" subtitle: \"&cYou feel a lingering curse...\" fade-in: 10 stay: 50 fade-out: 20"
+        },
+        {
+          "type": "paragraph",
+          "text": "More in the configuration reference and the commands & permissions page, or grab the jar from Modrinth (https://modrinth.com/plugin/echoing-deaths)."
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "title": "FAQ",
+      "summary": "Short answers to the questions that come up most on server.owner threads. Anything missing? Ask in the support Discord (https://discord.com/invite/zUaN2FPBec).",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Short answers to the questions that come up most on server.owner threads. Anything missing? Ask in the support Discord (https://discord.com/invite/zUaN2FPBec)."
+        },
+        {
+          "type": "heading",
+          "text": "Frequently asked questions"
+        },
+        {
+          "type": "paragraph",
+          "text": "Spigot, Paper and Purpur on Minecraft 1.21+ (the plugin declares api-version: '1.21' and is compiled against the Spigot 1.21.8 API with Java 21). It is pure Bukkit, with no NMS, no reflection, no version-specific internals."
+        },
+        {
+          "type": "paragraph",
+          "text": "No. The curse spreads only to other players in the same world within settings.radius blocks; the listener explicitly skips the player who died."
+        },
+        {
+          "type": "paragraph",
+          "text": "Grant them echoingdeaths.bypass . It's checked for every nearby player each time a curse spreads. Creative and spectator players are also skipped unless you enable settings.affect-creative / settings.affect-spectator ."
+        },
+        {
+          "type": "paragraph",
+          "text": "Yes: cause mapping is dynamic. Add a section under effects named after any Bukkit DamageCause enum (for example HOT_FLOOR , DRAGON_BREATH or PROJECTILE ), reload, and that death starts cursing. See Curses ."
+        },
+        {
+          "type": "paragraph",
+          "text": "They use the fallback section, by default Weakness I for 5 seconds, displayed as \"Unknown\". Edit that section to change the experience for unmapped causes."
+        },
+        {
+          "type": "paragraph",
+          "text": "No. Run /echoingdeaths reload (permission echoingdeaths.reload ) and the new values apply to the next death."
+        },
+        {
+          "type": "paragraph",
+          "text": "That's the design goal: the plugin only reacts to player death events, applies vanilla potion effects, plays a sound and sends messages, with no packet manipulation, no scheduled tasks, no NMS. If you spot a problem on a busy server, please report it (https://github.com/PotenFYR-Studios/EchoingDeaths/issues) ."
+        },
+        {
+          "type": "paragraph",
+          "text": "Add the world's name to settings.ignored-worlds ; deaths in listed worlds trigger nothing."
+        },
+        {
+          "type": "paragraph",
+          "text": "Yes. display.sound.type takes any Bukkit Sound enum (invalid names are silently ignored), with volume and pitch next to it. Chat, actionbar and title texts live under messages and support color codes plus %player% / %cause% ."
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the GitHub issue tracker: github.com/PotenFYR-Studios/EchoingDeaths/issues (https://github.com/PotenFYR-Studios/EchoingDeaths/issues) or ask in the support Discord (https://discord.com/invite/zUaN2FPBec) . Please include your server version and the relevant config section."
+        }
+      ]
+    },
+    {
+      "slug": "getting-started",
+      "title": "Getting Started",
+      "summary": "EchoingDeaths drops onto any Spigot-family server in minutes. This page covers requirements, installation and the first commands worth running.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "EchoingDeaths drops onto any Spigot-family server in minutes. This page covers requirements, installation and the first commands worth running."
+        },
+        {
+          "type": "heading",
+          "text": "Requirements"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Requirement",
+            "Detail"
+          ],
+          "rows": [
+            [
+              "Server software",
+              "Spigot, Paper or Purpur"
+            ],
+            [
+              "Minecraft",
+              "1.21+ (api-version: '1.21' in plugin.yml; built against the Spigot 1.21.8 API)"
+            ],
+            [
+              "Java",
+              "21 or newer (the plugin is compiled for Java 21)"
+            ],
+            [
+              "Dependencies",
+              "None, no NMS, no reflection, no other plugins required"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Installation"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Download the latest jar from EchoingDeaths on Modrinth (https://modrinth.com/plugin/echoing-deaths) .",
+            "Place it in your server's /plugins/ folder.",
+            "Restart the server. The plugin generates its default config on first boot.",
+            "Edit plugins/EchoingDeaths/config.yml to taste, then run /echoingdeaths reload (or restart again)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Building from source instead? The project is plain Maven:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "git clone https://github.com/PotenFYR-Studios/EchoingDeaths.git\ncd EchoingDeaths\nmvn clean package # requires JDK 21+; jar lands in target/"
+        },
+        {
+          "type": "heading",
+          "text": "First steps in game"
+        },
+        {
+          "type": "paragraph",
+          "text": "With ops (or the echoingdeaths.admin permission), try:"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/echoingdeaths info # version + author banner\n/echoingdeaths reload # apply config edits without a restart\n/echoingdeaths test LAVA # apply the Lava curse to yourself"
+        },
+        {
+          "type": "paragraph",
+          "text": "Stand next to a friend, have them jump off something tall, and watch the curse ripple out to everyone within the configured radius."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "No curses at all? Check settings.enabled is true and that your world isn't listed in settings.ignored-worlds .",
+            "Curses feel too weak/strong? Tune settings.radius and each curse's duration-seconds / amplifier .",
+            "A player never gets cursed? They may hold echoingdeaths.bypass , be in creative or spectator mode (see settings.affect-creative / settings.affect-spectator ), or be standing outside the radius.",
+            "Config edits not applying? Run /echoingdeaths reload ; effects are read from config on every death."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Still stuck? Ask in the support Discord (https://discord.com/invite/zUaN2FPBec) or open an issue (https://github.com/PotenFYR-Studios/EchoingDeaths/issues)."
+        }
+      ]
+    },
+    {
+      "slug": "license",
+      "title": "Free to use. Not for sale.",
+      "summary": "EchoingDeaths is licensed under the Apache License 2.0 with one extra condition, the Commons Clause. Here is what that means for you, in plain words.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "EchoingDeaths is licensed under the Apache License 2.0 with one extra condition, the Commons Clause. Here is what that means for you, in plain words."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "paragraph",
+          "text": "The Apache 2.0 license is broad. You can take EchoingDeaths and use it, for any purpose, at no cost:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Run it on any server, personal or commercial, for yourself or your community",
+            "Fork it, study it and modify it however you like",
+            "Redistribute it, in original or modified form",
+            "Self-host it for a network, a hosting company or a client",
+            "Build products or services around it (a server host, a management panel, a tutorial series) and charge for those"
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What you can't do"
+        },
+        {
+          "type": "paragraph",
+          "text": "The Commons Clause adds a single restriction to the above:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Don't sell the software itself. Offering EchoingDeaths as a paid product, or a paid service whose value comes entirely or substantially from the plugin's functionality, is not permitted",
+            "Don't use the PotenFYR Studios or EchoingDeaths names or trademarks to promote or sell your own work"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Everything the clause does not explicitly restrict remains fully allowed under Apache 2.0."
+        },
+        {
+          "type": "heading",
+          "text": "Keep the notices"
+        },
+        {
+          "type": "paragraph",
+          "text": "If you redistribute EchoingDeaths (whole or as a modified build), keep the license notices intact: your copy must carry the Apache 2.0 license text and the Commons Clause notice, including the restriction above. That is the only attribution the license asks for."
+        },
+        {
+          "type": "heading",
+          "text": "The full license text"
+        },
+        {
+          "type": "paragraph",
+          "text": "This page is a friendly summary, not the license. The authoritative text is the LICENSE file in the repository (https://github.com/PotenFYR-Studios/EchoingDeaths/blob/master/LICENSE) (plus the COMMONS-CLAUSE (https://github.com/PotenFYR-Studios/EchoingDeaths/blob/master/COMMONS-CLAUSE) file). If anything here and the LICENSE file disagree, the LICENSE file wins."
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions about licensing? Reach us on the support Discord (https://discord.com/invite/zUaN2FPBec)."
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "EchoingDeaths reference",
+      "summary": "Immersive death-based curses for Paper and Spigot servers. When a player dies, nearby players inherit a thematic curse - a debuff that spreads on a delay, stacks with other deaths and makes death in your world mean something again.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Immersive death-based curses for Paper and Spigot servers. When a player dies, nearby players inherit a thematic curse - a debuff that spreads on a delay, stacks with other deaths and makes death in your world mean something again."
+        },
+        {
+          "type": "heading",
+          "text": "What it does"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Death curses - a configurable pool of debuff effects attached to death events, chosen by weight, category or rarity.",
+            "Proximity echo - curses reach only players inside a configurable radius, so the victim's party suffers most except when you widen the blast.",
+            "Thematic variety - blindness, weakness, mining fatigue, slowness, marking sounds: every curse maps to a Bukkit effect with its own duration and lore.",
+            "Fully broadcast-aware - victims, echo targets and the server see real, customizable messages for every stage of the curse."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Who it is for"
+        },
+        {
+          "type": "paragraph",
+          "text": "Survival, PvP, RPG and horror-themed Paper or Spigot servers looking for atmospheric consequences instead of another must-have death ban."
+        },
+        {
+          "type": "heading",
+          "text": "Getting started"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Drop the EchoingDeaths jar into plugins/ and restart.",
+            "Edit the generated config.yml: choose the curse pool, radii, weights and messages per curse.",
+            "/echoing reload to apply changes live (full command reference in the sidebar). Vanilla-compatible: no resource pack, no client mod, no dependencies on other plugins unless you want them."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Where the detail lives"
+        },
+        {
+          "type": "paragraph",
+          "text": "Each curse effect is documented with duration, amplifier and player experience, alongside the configuration reference and the full commands list in the sidebar."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Source: github.com/PotenFYR-Studios/EchoingDeaths (https://github.com/PotenFYR-Studios/EchoingDeaths)",
+            "Modrinth: modrinth.com/plugin/echoing-deaths (https://modrinth.com/plugin/echoing-deaths)"
+          ]
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"
